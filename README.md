@@ -38,3 +38,4 @@ The [2024 validation queries](sql/validate-race-points.sql) show how the constru
 - [SSAS multidimensional cube project](ssas/F1_SSAS/)
 - [Excel OLAP workbook](excel/F1-OLAP-Operations.xlsx)
 - [Technical setup and data requirements](docs/setup.md)
+- [Editable Power BI report](power-bi/F1-Performance-Report.pbix)
