@@ -1,0 +1,655 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="3/26/2026 2:11:06 AM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName=""
+  DTS:CreatorName=""
+  DTS:DTSID="{8780957F-1570-4FDF-AFD1-19E5A8D0EF16}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="17.0.1010.2"
+  DTS:LocaleID="2057"
+  DTS:ObjectName="F1_Update_FactRaceResult"
+  DTS:PackageType="5"
+  DTS:VersionBuild="6"
+  DTS:VersionGUID="{19D99182-C74F-42C1-A536-16441C8E5A49}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[CM_F1_DW]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{2D516F22-CF7B-4D0D-8568-766E65523068}"
+      DTS:ObjectName="CM_F1_DW">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectRetryCount="1"
+          DTS:ConnectRetryInterval="5"
+          DTS:ConnectionString="Data Source=localhost;User ID=;Initial Catalog=F1_DW;Provider=MSOLEDBSQL19.1;Persist Security Info=False;Integrated Security=SSPI;Initial File Name=;Trust Server Certificate=True;Server SPN=;Authentication=;Access Token=;Host Name In Certificate=;Server Certificate=;Application Name=F1 DWBI;Auto Translate=False;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[FF_FactCompletionUpdates]"
+      DTS:CreationName="FLATFILE"
+      DTS:Description="Fact Completion Update CSV Source"
+      DTS:DTSID="{1350EF00-58AA-42BC-A51B-0371E6D2D38F}"
+      DTS:ObjectName="FF_FactCompletionUpdates">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:Format="Delimited"
+          DTS:LocaleID="2057"
+          DTS:HeaderRowDelimiter="_x000D__x000A_"
+          DTS:ColumnNamesInFirstDataRow="True"
+          DTS:RowDelimiter=""
+          DTS:TextQualifier="_x0022_"
+          DTS:CodePage="65001"
+          DTS:ConnectionString="C:\F1Data\fact_completion_updates.csv">
+          <DTS:FlatFileColumns>
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:DataType="3"
+              DTS:TextQualified="True"
+              DTS:ObjectName="ResultID_NK"
+              DTS:DTSID="{836FB8F2-5026-4377-A120-CDF9568CCA37}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x000D__x000A_"
+              DTS:MaximumWidth="50"
+              DTS:DataType="129"
+              DTS:TextQualified="True"
+              DTS:ObjectName="accm_txn_complete_time"
+              DTS:DTSID="{8D3A1385-357E-48AB-961D-868DCF316069}"
+              DTS:CreationName="" />
+          </DTS:FlatFileColumns>
+        </DTS:ConnectionManager>
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables />
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\Update FactRaceResult Completion Times"
+      DTS:CreationName="Microsoft.Pipeline"
+      DTS:Description="Data Flow Task"
+      DTS:DTSID="{2B71CDD9-33E4-46FE-B803-77A34161DE75}"
+      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Update FactRaceResult Completion Times"
+      DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <pipeline
+          version="1">
+          <components>
+            <component
+              refId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult"
+              componentClassID="Microsoft.OLEDBCommand"
+              contactInfo="OLE DB Command;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;2"
+              description="Runs an SQL statement for each row in a data flow. For example, call a 'new employee setup' stored procedure for each row in the 'new employees' table. Note: running an SQL statement for each row of a large data flow may take a long time."
+              name="CMD_UpdateFactRaceResult"
+              usesDispositions="true"
+              version="2">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out."
+                  name="CommandTimeout">0</property>
+                <property
+                  dataType="System.String"
+                  description="The SQL command to be executed."
+                  expressionType="Notify"
+                  name="SqlCommand"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">UPDATE dbo.FactRaceResult
+SET
+    accm_txn_complete_time = ?,
+    txn_process_time_hours = DATEDIFF(HOUR, accm_txn_create_time, ?)
+WHERE ResultID_NK = ?;</property>
+                <property
+                  dataType="System.Int32"
+                  description="Specifies the column code page to use when code page information is unavailable from the data source."
+                  name="DefaultCodePage">1252</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[CM_F1_DW]"
+                  connectionManagerRefId="Package.ConnectionManagers[CM_F1_DW]"
+                  description="The OLE DB runtime connection used to access the database."
+                  name="OleDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult.Inputs[OLE DB Command Input]"
+                  errorOrTruncationOperation="Command Execution"
+                  errorRowDisposition="FailComponent"
+                  hasSideEffects="true"
+                  name="OLE DB Command Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult.Inputs[OLE DB Command Input].Columns[ResultID_NK]"
+                      cachedDataType="i4"
+                      cachedName="ResultID_NK"
+                      externalMetadataColumnId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult.Inputs[OLE DB Command Input].ExternalColumns[Param_2]"
+                      lineageId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Outputs[Flat File Source Output].Columns[ResultID_NK]" />
+                    <inputColumn
+                      refId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult.Inputs[OLE DB Command Input].Columns[CompletionTime_Copy]"
+                      cachedDataType="dbTimeStamp"
+                      cachedName="CompletionTime_Copy"
+                      externalMetadataColumnId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult.Inputs[OLE DB Command Input].ExternalColumns[Param_1]"
+                      lineageId="Package\Update FactRaceResult Completion Times\DRV_CopyCompletionTime.Outputs[Derived Column Output].Columns[CompletionTime_Copy]" />
+                    <inputColumn
+                      refId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult.Inputs[OLE DB Command Input].Columns[accm_txn_complete_time_conv]"
+                      cachedDataType="dbTimeStamp"
+                      cachedName="accm_txn_complete_time_conv"
+                      externalMetadataColumnId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult.Inputs[OLE DB Command Input].ExternalColumns[Param_0]"
+                      lineageId="Package\Update FactRaceResult Completion Times\CNV_CompletionTime.Outputs[Data Conversion Output].Columns[accm_txn_complete_time_conv]" />
+                  </inputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult.Inputs[OLE DB Command Input].ExternalColumns[Param_0]"
+                      dataType="dbTimeStamp"
+                      name="Param_0">
+                      <properties>
+                        <property
+                          dataType="System.Int32"
+                          description="Parameter information.  Matches OLE DB's DBPARAMFLAGSENUM values."
+                          name="DBParamInfoFlags">65</property>
+                      </properties>
+                    </externalMetadataColumn>
+                    <externalMetadataColumn
+                      refId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult.Inputs[OLE DB Command Input].ExternalColumns[Param_1]"
+                      dataType="dbTimeStamp"
+                      name="Param_1">
+                      <properties>
+                        <property
+                          dataType="System.Int32"
+                          description="Parameter information.  Matches OLE DB's DBPARAMFLAGSENUM values."
+                          name="DBParamInfoFlags">65</property>
+                      </properties>
+                    </externalMetadataColumn>
+                    <externalMetadataColumn
+                      refId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult.Inputs[OLE DB Command Input].ExternalColumns[Param_2]"
+                      dataType="i4"
+                      name="Param_2">
+                      <properties>
+                        <property
+                          dataType="System.Int32"
+                          description="Parameter information.  Matches OLE DB's DBPARAMFLAGSENUM values."
+                          name="DBParamInfoFlags">81</property>
+                      </properties>
+                    </externalMetadataColumn>
+                  </externalMetadataColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult.Outputs[OLE DB Command Output]"
+                  exclusionGroup="1"
+                  name="OLE DB Command Output"
+                  synchronousInputId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult.Inputs[OLE DB Command Input]">
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult.Outputs[OLE DB Command Error Output]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="OLE DB Command Error Output"
+                  synchronousInputId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult.Inputs[OLE DB Command Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult.Outputs[OLE DB Command Error Output].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult.Outputs[OLE DB Command Error Output].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult.Outputs[OLE DB Command Error Output].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult.Outputs[OLE DB Command Error Output].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\Update FactRaceResult Completion Times\CNV_CompletionTime"
+              componentClassID="Microsoft.DataConvert"
+              contactInfo="Data Conversion;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0"
+              description="Data Conversion"
+              name="CNV_CompletionTime"
+              usesDispositions="true">
+              <inputs>
+                <input
+                  refId="Package\Update FactRaceResult Completion Times\CNV_CompletionTime.Inputs[Data Conversion Input]"
+                  name="Data Conversion Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\Update FactRaceResult Completion Times\CNV_CompletionTime.Inputs[Data Conversion Input].Columns[accm_txn_complete_time]"
+                      cachedCodepage="65001"
+                      cachedDataType="str"
+                      cachedLength="50"
+                      cachedName="accm_txn_complete_time"
+                      lineageId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Outputs[Flat File Source Output].Columns[accm_txn_complete_time]" />
+                  </inputColumns>
+                  <externalMetadataColumns />
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\Update FactRaceResult Completion Times\CNV_CompletionTime.Outputs[Data Conversion Output]"
+                  exclusionGroup="1"
+                  name="Data Conversion Output"
+                  synchronousInputId="Package\Update FactRaceResult Completion Times\CNV_CompletionTime.Inputs[Data Conversion Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Update FactRaceResult Completion Times\CNV_CompletionTime.Outputs[Data Conversion Output].Columns[accm_txn_complete_time_conv]"
+                      dataType="dbTimeStamp"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      lineageId="Package\Update FactRaceResult Completion Times\CNV_CompletionTime.Outputs[Data Conversion Output].Columns[accm_txn_complete_time_conv]"
+                      name="accm_txn_complete_time_conv"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.Int32"
+                          description="Specifies the input column used as the source of data for the conversion."
+                          name="SourceInputColumnLineageID">#{Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Outputs[Flat File Source Output].Columns[accm_txn_complete_time]}</property>
+                        <property
+                          dataType="System.Boolean"
+                          description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                          name="FastParse">false</property>
+                      </properties>
+                    </outputColumn>
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\Update FactRaceResult Completion Times\CNV_CompletionTime.Outputs[Data Conversion Error Output]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="Data Conversion Error Output"
+                  synchronousInputId="Package\Update FactRaceResult Completion Times\CNV_CompletionTime.Inputs[Data Conversion Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Update FactRaceResult Completion Times\CNV_CompletionTime.Outputs[Data Conversion Error Output].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\Update FactRaceResult Completion Times\CNV_CompletionTime.Outputs[Data Conversion Error Output].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\Update FactRaceResult Completion Times\CNV_CompletionTime.Outputs[Data Conversion Error Output].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\Update FactRaceResult Completion Times\CNV_CompletionTime.Outputs[Data Conversion Error Output].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\Update FactRaceResult Completion Times\DRV_CopyCompletionTime"
+              componentClassID="Microsoft.DerivedColumn"
+              contactInfo="Derived Column;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0"
+              description="Creates new column values by applying expressions to transformation input columns. Create new columns or overwrite existing ones. For example, concatenate the values from the 'first name' and 'last name' column to make a 'full name' column."
+              name="DRV_CopyCompletionTime"
+              usesDispositions="true">
+              <inputs>
+                <input
+                  refId="Package\Update FactRaceResult Completion Times\DRV_CopyCompletionTime.Inputs[Derived Column Input]"
+                  description="Input to the Derived Column Transformation"
+                  name="Derived Column Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\Update FactRaceResult Completion Times\DRV_CopyCompletionTime.Inputs[Derived Column Input].Columns[accm_txn_complete_time_conv]"
+                      cachedDataType="dbTimeStamp"
+                      cachedName="accm_txn_complete_time_conv"
+                      lineageId="Package\Update FactRaceResult Completion Times\CNV_CompletionTime.Outputs[Data Conversion Output].Columns[accm_txn_complete_time_conv]" />
+                  </inputColumns>
+                  <externalMetadataColumns />
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\Update FactRaceResult Completion Times\DRV_CopyCompletionTime.Outputs[Derived Column Output]"
+                  description="Default Output of the Derived Column Transformation"
+                  exclusionGroup="1"
+                  name="Derived Column Output"
+                  synchronousInputId="Package\Update FactRaceResult Completion Times\DRV_CopyCompletionTime.Inputs[Derived Column Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Update FactRaceResult Completion Times\DRV_CopyCompletionTime.Outputs[Derived Column Output].Columns[CompletionTime_Copy]"
+                      dataType="dbTimeStamp"
+                      errorOrTruncationOperation="Computation"
+                      errorRowDisposition="FailComponent"
+                      lineageId="Package\Update FactRaceResult Completion Times\DRV_CopyCompletionTime.Outputs[Derived Column Output].Columns[CompletionTime_Copy]"
+                      name="CompletionTime_Copy"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          description="Derived Column Expression"
+                          name="Expression">#{Package\Update FactRaceResult Completion Times\CNV_CompletionTime.Outputs[Data Conversion Output].Columns[accm_txn_complete_time_conv]}</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          description="Derived Column Friendly Expression"
+                          expressionType="Notify"
+                          name="FriendlyExpression">accm_txn_complete_time_conv</property>
+                      </properties>
+                    </outputColumn>
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\Update FactRaceResult Completion Times\DRV_CopyCompletionTime.Outputs[Derived Column Error Output]"
+                  description="Error Output of the Derived Column Transformation"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="Derived Column Error Output"
+                  synchronousInputId="Package\Update FactRaceResult Completion Times\DRV_CopyCompletionTime.Inputs[Derived Column Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Update FactRaceResult Completion Times\DRV_CopyCompletionTime.Outputs[Derived Column Error Output].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\Update FactRaceResult Completion Times\DRV_CopyCompletionTime.Outputs[Derived Column Error Output].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\Update FactRaceResult Completion Times\DRV_CopyCompletionTime.Outputs[Derived Column Error Output].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\Update FactRaceResult Completion Times\DRV_CopyCompletionTime.Outputs[Derived Column Error Output].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates"
+              componentClassID="Microsoft.FlatFileSource"
+              contactInfo="Flat File Source;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;1"
+              description="Flat File Source"
+              localeId="2057"
+              name="SRC_FactCompletionUpdates"
+              usesDispositions="true"
+              version="1">
+              <properties>
+                <property
+                  dataType="System.Boolean"
+                  description="Specifies whether zero-length columns are treated as null."
+                  name="RetainNulls">false</property>
+                <property
+                  dataType="System.String"
+                  description="Specifies the name of an output column containing the file name. If no name is specified, no output column containing the file name will be generated."
+                  name="FileNameColumnName"></property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Connections[FlatFileConnection]"
+                  connectionManagerID="Package.ConnectionManagers[FF_FactCompletionUpdates]"
+                  connectionManagerRefId="Package.ConnectionManagers[FF_FactCompletionUpdates]"
+                  name="FlatFileConnection" />
+              </connections>
+              <outputs>
+                <output
+                  refId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Outputs[Flat File Source Output]"
+                  name="Flat File Source Output">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Outputs[Flat File Source Output].Columns[ResultID_NK]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Outputs[Flat File Source Output].ExternalColumns[ResultID_NK]"
+                      lineageId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Outputs[Flat File Source Output].Columns[ResultID_NK]"
+                      name="ResultID_NK"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          dataType="System.Boolean"
+                          description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                          name="FastParse">false</property>
+                        <property
+                          dataType="System.Boolean"
+                          description="Indicates whether the data is in binary format."
+                          name="UseBinaryFormat">false</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Outputs[Flat File Source Output].Columns[accm_txn_complete_time]"
+                      codePage="65001"
+                      dataType="str"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Outputs[Flat File Source Output].ExternalColumns[accm_txn_complete_time]"
+                      length="50"
+                      lineageId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Outputs[Flat File Source Output].Columns[accm_txn_complete_time]"
+                      name="accm_txn_complete_time"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          dataType="System.Boolean"
+                          description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                          name="FastParse">false</property>
+                        <property
+                          dataType="System.Boolean"
+                          description="Indicates whether the data is in binary format."
+                          name="UseBinaryFormat">false</property>
+                      </properties>
+                    </outputColumn>
+                  </outputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Outputs[Flat File Source Output].ExternalColumns[ResultID_NK]"
+                      dataType="i4"
+                      name="ResultID_NK" />
+                    <externalMetadataColumn
+                      refId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Outputs[Flat File Source Output].ExternalColumns[accm_txn_complete_time]"
+                      codePage="65001"
+                      dataType="str"
+                      length="50"
+                      name="accm_txn_complete_time" />
+                  </externalMetadataColumns>
+                </output>
+                <output
+                  refId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Outputs[Flat File Source Error Output]"
+                  isErrorOut="true"
+                  name="Flat File Source Error Output">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
+                      codePage="65001"
+                      dataType="text"
+                      description="Flat File Source Error Output Column"
+                      lineageId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
+                      name="Flat File Source Error Output Column" />
+                    <outputColumn
+                      refId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Outputs[Flat File Source Error Output].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Outputs[Flat File Source Error Output].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Outputs[Flat File Source Error Output].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Outputs[Flat File Source Error Output].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+          </components>
+          <paths>
+            <path
+              refId="Package\Update FactRaceResult Completion Times.Paths[Data Conversion Output]"
+              endId="Package\Update FactRaceResult Completion Times\DRV_CopyCompletionTime.Inputs[Derived Column Input]"
+              name="Data Conversion Output"
+              startId="Package\Update FactRaceResult Completion Times\CNV_CompletionTime.Outputs[Data Conversion Output]" />
+            <path
+              refId="Package\Update FactRaceResult Completion Times.Paths[Derived Column Output]"
+              endId="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult.Inputs[OLE DB Command Input]"
+              name="Derived Column Output"
+              startId="Package\Update FactRaceResult Completion Times\DRV_CopyCompletionTime.Outputs[Derived Column Output]" />
+            <path
+              refId="Package\Update FactRaceResult Completion Times.Paths[Flat File Source Output]"
+              endId="Package\Update FactRaceResult Completion Times\CNV_CompletionTime.Inputs[Data Conversion Input]"
+              name="Flat File Source Output"
+              startId="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates.Outputs[Flat File Source Output]" />
+          </paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:DesignTimeProperties><![CDATA[<?xml version="1.0"?>
+<!--This CDATA section contains the layout information of the package. The section includes information such as (x,y) coordinates, width, and height.-->
+<!--If you manually edit this section and make a mistake, you can delete it. -->
+<!--The package will still be able to load normally but the previous layout information will be lost and the designer will automatically re-arrange the elements on the design surface.-->
+<Objects
+  Version="8">
+  <!--Each node below will contain properties that do not affect runtime behavior.-->
+  <Package
+    design-time-name="Package">
+    <LayoutInfo>
+      <GraphLayout
+        Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph">
+        <NodeLayout
+          Size="275.2,41.6"
+          Id="Package\Update FactRaceResult Completion Times"
+          TopLeft="365.833313345082,133.466665738556" />
+      </GraphLayout>
+    </LayoutInfo>
+  </Package>
+  <TaskHost
+    design-time-name="Package\Update FactRaceResult Completion Times">
+    <LayoutInfo>
+      <GraphLayout
+        Capacity="8" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+        <NodeLayout
+          Size="217.6,41.6"
+          Id="Package\Update FactRaceResult Completion Times\SRC_FactCompletionUpdates"
+          TopLeft="43.3333309657044,28.5999998011192" />
+        <NodeLayout
+          Size="181.6,41.6"
+          Id="Package\Update FactRaceResult Completion Times\CNV_CompletionTime"
+          TopLeft="254.166652779613,105.733332598077" />
+        <EdgeLayout
+          Id="Package\Update FactRaceResult Completion Times.Paths[Flat File Source Output]"
+          TopLeft="152.133330965704,70.1999998011192">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="192.833321813909,35.5333327969577"
+              Start="0,0"
+              End="192.833321813909,28.0333327969577">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,13.7666663984789" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,13.7666663984789"
+                    Point2="0,17.7666663984789"
+                    Point3="4,17.7666663984789" />
+                  <mssgle:LineSegment
+                    End="188.833321813909,17.7666663984789" />
+                  <mssgle:CubicBezierSegment
+                    Point1="188.833321813909,17.7666663984789"
+                    Point2="192.833321813909,17.7666663984789"
+                    Point3="192.833321813909,21.7666663984789" />
+                  <mssgle:LineSegment
+                    End="192.833321813909,28.0333327969577" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <NodeLayout
+          Size="215.2,41.6"
+          Id="Package\Update FactRaceResult Completion Times\CMD_UpdateFactRaceResult"
+          TopLeft="665.833296953805,241.799998318553" />
+        <NodeLayout
+          Size="206.4,41.6"
+          Id="Package\Update FactRaceResult Completion Times\DRV_CopyCompletionTime"
+          TopLeft="446.666642261877,179.399998752475" />
+        <EdgeLayout
+          Id="Package\Update FactRaceResult Completion Times.Paths[Data Conversion Output]"
+          TopLeft="344.966652779613,147.333332598077">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="204.899989482264,32.0666661543978"
+              Start="0,0"
+              End="204.899989482264,24.5666661543978">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,12.0333330771989" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,12.0333330771989"
+                    Point2="0,16.0333330771989"
+                    Point3="4,16.0333330771989" />
+                  <mssgle:LineSegment
+                    End="200.899989482264,16.0333330771989" />
+                  <mssgle:CubicBezierSegment
+                    Point1="200.899989482264,16.0333330771989"
+                    Point2="204.899989482264,16.0333330771989"
+                    Point3="204.899989482264,20.0333330771989" />
+                  <mssgle:LineSegment
+                    End="204.899989482264,24.5666661543978" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package\Update FactRaceResult Completion Times.Paths[Derived Column Output]"
+          TopLeft="653.066642261877,200.199998752475">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="120.366654691928,41.5999995660782"
+              Start="0,0"
+              End="120.366654691928,34.0999995660782">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="116.366654691928,0" />
+                  <mssgle:CubicBezierSegment
+                    Point1="116.366654691928,0"
+                    Point2="120.366654691928,0"
+                    Point3="120.366654691928,4" />
+                  <mssgle:LineSegment
+                    End="120.366654691928,34.0999995660782" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </TaskHost>
+</Objects>]]></DTS:DesignTimeProperties>
+</DTS:Executable>
